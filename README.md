@@ -1,105 +1,257 @@
-<a href="https://demo-nextjs-with-supabase.vercel.app/">
-  <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
-  <h1 align="center">Next.js and Supabase Starter Kit</h1>
-</a>
+# Cold Call Tracker
 
-<p align="center">
- The fastest way to build apps with Next.js and Supabase
-</p>
-
-<p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#demo"><strong>Demo</strong></a> ·
-  <a href="#deploy-to-vercel"><strong>Deploy to Vercel</strong></a> ·
-  <a href="#clone-and-run-locally"><strong>Clone and run locally</strong></a> ·
-  <a href="#feedback-and-issues"><strong>Feedback and issues</strong></a>
-  <a href="#more-supabase-examples"><strong>More Examples</strong></a>
-</p>
-<br/>
+A comprehensive web application for tracking cold calls, monitoring performance, and visualizing sales metrics. Built with Next.js, Supabase, and Drizzle ORM.
 
 ## Features
 
-- Works across the entire [Next.js](https://nextjs.org) stack
-  - App Router
-  - Pages Router
-  - Middleware
-  - Client
-  - Server
-  - It just works!
-- supabase-ssr. A package to configure Supabase Auth to use cookies
-- Password-based authentication block installed via the [Supabase UI Library](https://supabase.com/ui/docs/nextjs/password-based-auth)
-- Styling with [Tailwind CSS](https://tailwindcss.com)
-- Components with [shadcn/ui](https://ui.shadcn.com/)
-- Optional deployment with [Supabase Vercel Integration and Vercel deploy](#deploy-your-own)
-  - Environment variables automatically assigned to Vercel project
+- **Authentication**: Secure user authentication with Supabase Auth
+- **Call Logging**: Comprehensive form to log cold call details including:
+  - Contact information (phone, company, contact name)
+  - Call outcomes (gatekeeper interactions, decision maker contact, meetings booked)
+  - Notes and callback scheduling
+- **Dashboard Analytics**: Visual charts and metrics including:
+  - Calls per day (bar chart)
+  - Outcome breakdown (doughnut chart)
+  - Meetings booked over time (line chart)
+  - Gatekeeper pass rate and success metrics
+- **Responsive Design**: Modern UI built with Tailwind CSS and shadcn/ui components
 
-## Demo
+## Tech Stack
 
-You can view a fully working demo at [demo-nextjs-with-supabase.vercel.app](https://demo-nextjs-with-supabase.vercel.app/).
+- **Frontend**: Next.js 15 with App Router, TypeScript, Tailwind CSS
+- **Backend**: Next.js API routes
+- **Database**: Supabase (PostgreSQL)
+- **ORM**: Drizzle ORM for type-safe database queries
+- **Authentication**: Supabase Auth
+- **Charts**: Chart.js with react-chartjs-2
+- **UI Components**: shadcn/ui component library
 
-## Deploy to Vercel
+## Prerequisites
 
-Vercel deployment will guide you through creating a Supabase account and project.
+- Node.js 18+
+- npm or yarn
+- Supabase account and project
 
-After installation of the Supabase integration, all relevant environment variables will be assigned to the project so the deployment is fully functioning.
+## Setup Instructions
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png)
+### 1. Clone and Install Dependencies
 
-The above will also clone the Starter kit to your GitHub, you can clone that locally and develop locally.
+```bash
+git clone <your-repo-url>
+cd ice-cold-cold-callers
+npm install
+```
 
-If you wish to just develop locally and not deploy to Vercel, [follow the steps below](#clone-and-run-locally).
+### 2. Environment Variables
 
-## Clone and run locally
+Create a `.env.local` file in the root directory:
 
-1. You'll first need a Supabase project which can be made [via the Supabase dashboard](https://database.new)
+```bash
+# Supabase Configuration
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 
-2. Create a Next.js app using the Supabase Starter template npx command
+# Database Connection (for Drizzle)
+DATABASE_URL=your_supabase_database_connection_string
+```
 
-   ```bash
-   npx create-next-app --example with-supabase with-supabase-app
-   ```
+### 3. Database Setup
 
-   ```bash
-   yarn create next-app --example with-supabase with-supabase-app
-   ```
+#### Option A: Using Supabase Dashboard
 
-   ```bash
-   pnpm create next-app --example with-supabase with-supabase-app
-   ```
+1. Go to your Supabase project dashboard
+2. Navigate to SQL Editor
+3. Run the following SQL to create the calls table:
 
-3. Use `cd` to change into the app's directory
+```sql
+-- Create the call_outcome enum
+CREATE TYPE call_outcome AS ENUM (
+  'NoAnswer',
+  'Voicemail',
+  'GatekeeperNoPass',
+  'GatekeeperPass',
+  'SpokeToDM',
+  'MeetingBooked',
+  'CallbackScheduled',
+  'NotInterested',
+  'WrongNumber'
+);
 
-   ```bash
-   cd with-supabase-app
-   ```
+-- Create the calls table
+CREATE TABLE calls (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  timestamp TIMESTAMP DEFAULT NOW() NOT NULL,
+  phone TEXT,
+  company TEXT,
+  contact_name TEXT,
+  hit_gatekeeper BOOLEAN DEFAULT FALSE NOT NULL,
+  passed_gatekeeper BOOLEAN DEFAULT FALSE NOT NULL,
+  spoke_to_decision_maker BOOLEAN DEFAULT FALSE NOT NULL,
+  booked_meeting BOOLEAN DEFAULT FALSE NOT NULL,
+  left_voicemail BOOLEAN DEFAULT FALSE NOT NULL,
+  callback_scheduled_at TIMESTAMP,
+  outcome call_outcome NOT NULL,
+  notes TEXT,
+  created_at TIMESTAMP DEFAULT NOW() NOT NULL,
+  updated_at TIMESTAMP DEFAULT NOW() NOT NULL
+);
 
-4. Rename `.env.example` to `.env.local` and update the following:
+-- Create indexes for better performance
+CREATE INDEX idx_calls_user_id ON calls(user_id);
+CREATE INDEX idx_calls_timestamp ON calls(timestamp);
+CREATE INDEX idx_calls_outcome ON calls(outcome);
 
-   ```
-   NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=[INSERT SUPABASE PROJECT API ANON KEY]
-   ```
+-- Enable Row Level Security
+ALTER TABLE calls ENABLE ROW LEVEL SECURITY;
 
-   Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
+-- Create RLS policies
+CREATE POLICY "Users can view their own calls" ON calls
+  FOR SELECT USING (auth.uid() = user_id);
 
-5. You can now run the Next.js local development server:
+CREATE POLICY "Users can insert their own calls" ON calls
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
 
-   ```bash
-   npm run dev
-   ```
+CREATE POLICY "Users can update their own calls" ON calls
+  FOR UPDATE USING (auth.uid() = user_id);
 
-   The starter kit should now be running on [localhost:3000](http://localhost:3000/).
+CREATE POLICY "Users can delete their own calls" ON calls
+  FOR DELETE USING (auth.uid() = user_id);
+```
 
-6. This template comes with the default shadcn/ui style initialized. If you instead want other ui.shadcn styles, delete `components.json` and [re-install shadcn/ui](https://ui.shadcn.com/docs/installation/next)
+#### Option B: Using Drizzle Migrations
 
-> Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
+1. Generate migration files:
 
-## Feedback and issues
+```bash
+npm run db:generate
+```
 
-Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).
+2. Apply migrations:
 
-## More Supabase examples
+```bash
+npm run db:migrate
+```
 
-- [Next.js Subscription Payments Starter](https://github.com/vercel/nextjs-subscription-payments)
-- [Cookie-based Auth and the Next.js 13 App Router (free course)](https://youtube.com/playlist?list=PL5S4mPUpp4OtMhpnp93EFSo42iQ40XjbF)
-- [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
+### 4. Run the Application
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### 5. First Time Setup
+
+1. Navigate to `/auth/sign-up` to create your first account
+2. Sign in with your credentials
+3. Start logging your cold calls!
+
+## Usage
+
+### Logging Calls
+
+1. Navigate to the "Log Call" page
+2. Fill out the comprehensive form including:
+   - Contact details
+   - Call outcomes
+   - Gatekeeper interactions
+   - Meeting bookings
+   - Notes and follow-ups
+
+### Dashboard Analytics
+
+The dashboard provides:
+
+- **Summary Cards**: Total calls, meetings booked, gatekeeper pass rate, success rate
+- **Charts**: Visual representation of your performance over time
+- **Date Range Selection**: View data for 7, 30, or 90 days
+- **Recent Activity**: Quick overview of recent call activity
+
+## API Endpoints
+
+- `POST /api/calls` - Create a new call log
+- `GET /api/calls` - Retrieve calls with pagination
+- `GET /api/analytics` - Get analytics data for charts
+
+## Database Schema
+
+The application uses a single `calls` table with the following structure:
+
+- `id`: Unique identifier (UUID)
+- `user_id`: Foreign key to authenticated user
+- `timestamp`: When the call was made
+- `phone`, `company`, `contact_name`: Contact information
+- `hit_gatekeeper`, `passed_gatekeeper`: Gatekeeper interaction flags
+- `spoke_to_decision_maker`: Decision maker contact flag
+- `booked_meeting`: Meeting booking flag
+- `left_voicemail`: Voicemail flag
+- `callback_scheduled_at`: Scheduled callback timestamp
+- `outcome`: Call outcome enum
+- `notes`: Additional notes
+- `created_at`, `updated_at`: Timestamps
+
+## Development
+
+### Database Commands
+
+```bash
+# Generate migration files
+npm run db:generate
+
+# Apply migrations
+npm run db:migrate
+
+# Open Drizzle Studio
+npm run db:studio
+```
+
+### Adding New Features
+
+1. Update the database schema in `lib/db/schema.ts`
+2. Generate and apply migrations
+3. Update API routes as needed
+4. Modify UI components
+5. Test thoroughly
+
+## Deployment
+
+### Vercel (Recommended)
+
+1. Push your code to GitHub
+2. Connect your repository to Vercel
+3. Add environment variables in Vercel dashboard
+4. Deploy!
+
+### Other Platforms
+
+The app can be deployed to any platform that supports Next.js:
+
+- Netlify
+- Railway
+- DigitalOcean App Platform
+- AWS Amplify
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## License
+
+MIT License - see LICENSE file for details
+
+## Support
+
+For issues and questions:
+
+1. Check the existing issues
+2. Create a new issue with detailed information
+3. Include steps to reproduce and expected behavior
+
+---
+
+Built with ❤️ using Next.js, Supabase, and Drizzle ORM

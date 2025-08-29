@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { toast } from "sonner";
 import { CallOutcome } from "@/lib/db";
 
 const OUTCOMES: CallOutcome[] = [
@@ -54,7 +55,9 @@ export default function LogCallForm() {
     e.preventDefault();
 
     if (!formData.outcome) {
-      alert("Please select an outcome");
+      toast("Please select an outcome", {
+        description: "You must choose a call outcome to continue.",
+      });
       return;
     }
 
@@ -82,14 +85,20 @@ export default function LogCallForm() {
           outcome: "",
           notes: "",
         });
-        alert("Call logged successfully!");
+        toast("Call logged successfully!", {
+          description: "Your cold call has been recorded in the system.",
+        });
       } else {
         const error = await response.json();
-        alert(`Error: ${error.error}`);
+        toast("Error logging call", {
+          description: error.error,
+        });
       }
     } catch (error) {
       console.error("Error logging call:", error);
-      alert("Error logging call. Please try again.");
+      toast("Error logging call", {
+        description: "An unexpected error occurred. Please try again.",
+      });
     } finally {
       setIsSubmitting(false);
     }

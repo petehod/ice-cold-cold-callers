@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { LogOut, BarChart3, Plus } from "lucide-react";
+import Logo from "./Logo/Logo";
 
 interface User {
   id: string;
@@ -53,7 +54,9 @@ export default function Navigation() {
       <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            <div className="text-lg font-semibold">Cold Call Tracker</div>
+            <div className="text-lg font-semibold">
+              <Logo />
+            </div>
             <div className="w-20 h-6 bg-gray-200 animate-pulse rounded"></div>
           </div>
         </div>
@@ -66,7 +69,9 @@ export default function Navigation() {
       <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            <div className="text-lg font-semibold">Cold Call Tracker</div>
+            <div className="text-lg font-semibold">
+              <Logo />
+            </div>
             <div className="flex gap-2">
               <Link href="/auth/login">
                 <Button variant="outline">Sign In</Button>
@@ -89,7 +94,7 @@ export default function Navigation() {
             href="/"
             className="text-lg font-semibold hover:text-blue-600 transition-colors"
           >
-            Cold Call Tracker
+            <Logo />
           </Link>
 
           <div className="flex items-center gap-4">

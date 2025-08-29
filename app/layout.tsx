@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import Navigation from "@/components/navigation";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 const defaultUrl = process.env.VERCEL_URL
@@ -10,7 +11,7 @@ const defaultUrl = process.env.VERCEL_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
-  title: "Cold Call Tracker - Track Your Sales Performance",
+  title: "Ice Cold Cold Callers - Track Your Sales Performance",
   description:
     "A comprehensive cold call tracking application to monitor your sales performance, visualize outcomes, and improve your success rate.",
 };
@@ -37,6 +38,7 @@ export default function RootLayout({
         >
           <Navigation />
           <main className="container mx-auto px-4 py-6">{children}</main>
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>

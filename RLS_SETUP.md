@@ -199,5 +199,3 @@ FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
 - [Supabase RLS Documentation](https://supabase.com/docs/guides/auth/row-level-security)
 - [PostgreSQL RLS Documentation](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)
 - [Drizzle ORM Documentation](https://orm.drizzle.team/)
-
-
